@@ -26,7 +26,7 @@ def _synchronize_tensor_devices(*values: Any) -> None:
     def collect(value: Any) -> None:
         if isinstance(value, torch.Tensor):
             device = value.device
-            if device.type in ("cuda", "mps", "npu") and device not in devices:
+            if device.type in ("cuda", "mps", "npu", "mlu") and device not in devices:
                 devices.append(device)
         elif isinstance(value, (list, tuple)):
             for item in value:
@@ -304,6 +304,9 @@ class Profiler:
 
         if device is not None and not isinstance(device, int) and torch.device(device).type == "npu":
             with torch.npu.device(device):
+                return run_bench()
+        if device is not None and not isinstance(device, int) and torch.device(device).type == "mlu":
+            with torch.mlu.device(device):
                 return run_bench()
         if device is None or (not isinstance(device, int) and torch.device(device).type != "cuda"):
             return run_bench()
